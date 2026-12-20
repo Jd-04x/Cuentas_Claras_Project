@@ -2,7 +2,7 @@
 
 **Reparte gastos entre amigos sin peleas y sin que nadie pierda un peso.**
 
-Cuentas Claras es una aplicación de consola hecha en Java. Registras quién pagó qué y entre quiénes se divide cada gasto, y la app te dice cuánto le toca a cada uno y **quién le paga a quién para quedar a mano, con la menor cantidad de pagos posible**.
+Cuentas Claras es una aplicación de escritorio hecha en Java con interfaz gráfica **Swing**. Registras quién pagó qué y entre quiénes se divide cada gasto, y la app te dice cuánto le toca a cada uno y **quién le paga a quién para quedar a mano, con la menor cantidad de pagos posible**.
 
 > **Estado del proyecto:** en desarrollo (versión 1.0 en construcción). Las casillas de la sección [Funcionalidades](#funcionalidades) muestran lo que ya está listo.
 
@@ -92,22 +92,24 @@ Cada paso deja al menos a una persona en cero, así que el resultado tiene **com
 ## Tecnologías
 
 - **Java 21** (ajusta este dato a la versión que uses)
+- **Java Swing** para la interfaz gráfica de escritorio
 - **Maven** para construir el proyecto
 - **JUnit 5** para las pruebas automáticas
 
 ## Estructura del proyecto
 
-El código sigue el patrón **MVC** (Modelo, Vista, Controlador). La lógica del negocio está completamente separada de la consola, lo que permite probarla sin escribir nada a mano y cambiar la interfaz en el futuro sin tocar los cálculos.
+El código sigue el patrón **MVC** (Modelo, Vista, Controlador). La lógica del negocio está completamente separada de Swing, lo que permite probarla sin abrir ventanas y cambiar la interfaz en el futuro sin tocar los cálculos.
 
-```
+```text
 src/
   main/java/com/cuentasclaras/
-    modelo/         Lógica del negocio: Dinero, Persona, Grupo, Gasto, divisiones, saldos
-    vista/          Lo que se muestra y se pide en la consola
-    controlador/    Conecta lo que hace el usuario con la lógica
-    Main.java       Punto de entrada
+    dominio/        Lógica del negocio: Dinero, Persona, Grupo, Gasto, divisiones, liquidación, excepciones
+    vista/          Interfaz Vista y componentes Swing (VistaSwing, PanelGrupo, PanelGasto)
+    controlador/    Conecta lo que hace el usuario en Swing con la lógica
+    persistencia/   RepositorioDeGrupos y DTOs para JSON
+    Main.java       Punto de entrada (arranca la aplicación Swing)
   test/java/com/cuentasclaras/
-    modelo/         Pruebas automáticas de la lógica
+    dominio/        Pruebas automáticas de la lógica
 ```
 
 ## Cómo ejecutarlo
@@ -116,14 +118,14 @@ Necesitas tener instalados **Java 21** y **Maven**.
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/TU-USUARIO/NOMBRE-DEL-REPOSITORIO.git
+git clone git@github.com:TU-USUARIO/NOMBRE-DEL-REPOSITORIO.git
 cd NOMBRE-DEL-REPOSITORIO
 
 # 2. Correr las pruebas
 mvn test
 ```
 
-> **Pendiente de completar:** cuando exista la clase `Main`, agrega aquí el comando exacto para iniciar la aplicación y una captura o GIF de la terminal funcionando.
+> **Pendiente de completar:** cuando exista la clase `Main`, agrega aquí el comando exacto para iniciar la aplicación Swing (por ejemplo, `mvn package` y `java -jar ...`) y una captura o GIF de la ventana funcionando.
 
 ## Pruebas
 
@@ -144,6 +146,7 @@ Para ejecutarlas: `mvn test`
 - **El dinero se maneja en pesos enteros**, nunca con `double`, para evitar errores de redondeo.
 - **Los saldos no se guardan**: se calculan siempre a partir de los gastos, así editar o borrar un gasto nunca deja datos inconsistentes.
 - **Cada forma de dividir un gasto es una estrategia intercambiable** (patrón Strategy), lo que permite agregar nuevas formas sin modificar el resto del código.
+- **Vista desacoplada con Swing**: la interfaz se comunica con el controlador mediante una interfaz `Vista` y componentes Swing, manteniendo `dominio` libre de dependencias de `javax.swing`.
 
 ## Próximos pasos
 
@@ -159,7 +162,7 @@ Este es un proyecto educativo. Las personas y los montos de los ejemplos son fic
 ## Autor
 
 **José** — estudiante de Ingeniería de Sistemas en la UFPS.
-GitHub: [@TU-USUARIO](https://github.com/TU-USUARIO)
+GitHub: [@Jd-04x](https://github.com/Jd-04x)
 
 ## Licencia
 
