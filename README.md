@@ -161,6 +161,3 @@ Este es un proyecto educativo. Las personas y los montos de los ejemplos son fic
 **José** — estudiante de Ingeniería de Sistemas en la UFPS.
 GitHub: [@Jd-04x](https://github.com/Jd-04x)
 
-## Licencia
-
-Pendiente: agrega un archivo `LICENSE` (por ejemplo, MIT) y escribe aquí el nombre de la licencia.
