@@ -1,6 +1,18 @@
+import view.VistaSwing;
+
+import javax.swing.SwingUtilities;
+
+
 public class Main {
 
-    static void main(String[] args) {
-        System.out.println("Hello World");
-    }
+        static void main(String[] args) {
+
+                SwingUtilities.invokeLater(() -> {
+                        VistaSwing vista = new VistaSwing();
+                        vista.setVisible(true);
+                });
+
+
+
+        }
 }
