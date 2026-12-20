@@ -159,7 +159,7 @@ Este es un proyecto educativo. Las personas y los montos de los ejemplos son fic
 ## Autor
 
 **José** — estudiante de Ingeniería de Sistemas en la UFPS.
-GitHub: [@TU-USUARIO](https://github.com/TU-USUARIO)
+GitHub: [@Jd-04x](https://github.com/Jd-04x)
 
 ## Licencia
 
