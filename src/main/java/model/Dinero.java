@@ -40,6 +40,13 @@ public final class Dinero implements Comparable<Dinero> {
         return new Dinero(Math.subtractExact(this.pesos, otro.pesos));
     }
 
+    public Dinero dividirEntre(int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad entre la cual dividir debe ser mayor a 0.");
+        }
+        return new Dinero(this.pesos / cantidad);
+    }
+
     public boolean esPositivo() {
         return pesos > 0;
     }

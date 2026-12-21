@@ -76,22 +76,22 @@ Cada paso deja al menos a una persona en cero, así que el resultado tiene **com
 
 ## Funcionalidades
 
-- [ ] Crear un grupo con sus participantes (mínimo 2, sin nombres repetidos)
-- [ ] Registrar un gasto: descripción, monto, quién pagó y entre quiénes se divide
-- [ ] Dividir en partes iguales
-- [ ] Dividir por porcentajes
-- [ ] Dividir por montos fijos
-- [ ] Ver el saldo de cada persona
-- [ ] Calcular los pagos para saldar las cuentas
-- [ ] Ver el historial de gastos
-- [ ] Editar o eliminar un gasto (todo se recalcula)
+- [x] Crear un grupo con sus participantes (mínimo 2, sin nombres repetidos)
+- [x] Registrar un gasto: descripción, monto, quién pagó y entre quiénes se divide
+- [x] Dividir en partes iguales
+- [x] Dividir por porcentajes
+- [x] Dividir por montos fijos
+- [x] Ver el saldo de cada persona
+- [x] Calcular los pagos para saldar las cuentas
+- [x] Ver el historial de gastos
+- [x] Editar o eliminar un gasto (todo se recalcula)
 - [ ] Guardar y cargar el grupo desde un archivo
 
 *(Marca con una `x` cada casilla a medida que la termines.)*
 
 ## Tecnologías
 
-- **Java 21** (ajusta este dato a la versión que uses)
+- **Java 25** (configurado en `pom.xml`)
 - **Java Swing** para la interfaz gráfica de escritorio
 - **Maven** para construir el proyecto
 - **JUnit 5** para las pruebas automáticas
@@ -102,19 +102,19 @@ El código sigue el patrón **MVC** (Modelo, Vista, Controlador). La lógica del
 
 ```text
 src/
-  main/java/com/cuentasclaras/
-    dominio/        Lógica del negocio: Dinero, Persona, Grupo, Gasto, divisiones, liquidación, excepciones
-    vista/          Interfaz Vista y componentes Swing (VistaSwing, PanelGrupo, PanelGasto)
-    controlador/    Conecta lo que hace el usuario en Swing con la lógica
-    persistencia/   RepositorioDeGrupos y DTOs para JSON
+  main/java/
+    model/          Lógica del dominio: Dinero, Persona, Grupo, Gasto, estrategias de división, SaldoParticipante, Transferencia y LiquidadorDeudas
+    view/           Interfaz Vista, tema visual y paneles Swing (VistaSwing, PanelGrupo, PanelGasto, PanelHistorial, PanelLiquidacion, TemaVisual)
+    controller/     ControladorPrincipal (conecta las acciones del usuario en Swing con el dominio y recalcula saldos/liquidación)
     Main.java       Punto de entrada (arranca la aplicación Swing)
-  test/java/com/cuentasclaras/
-    dominio/        Pruebas automáticas de la lógica
+  test/java/
+    model/          Pruebas unitarias JUnit 5 del dominio (RF-01 a RF-09)
+    controller/     Pruebas integrales del flujo MVC con los paneles Swing
 ```
 
 ## Cómo ejecutarlo
 
-Necesitas tener instalados **Java 21** y **Maven**.
+Necesitas tener instalados **Java 25** (o ajustar `maven.compiler.source`/`target` en `pom.xml` a tu JDK, p. ej. 21) y **Maven**.
 
 ```bash
 # 1. Clonar el repositorio
@@ -123,9 +123,11 @@ cd NOMBRE-DEL-REPOSITORIO
 
 # 2. Correr las pruebas
 mvn test
-```
 
-> **Pendiente de completar:** cuando exista la clase `Main`, agrega aquí el comando exacto para iniciar la aplicación Swing (por ejemplo, `mvn package` y `java -jar ...`) y una captura o GIF de la ventana funcionando.
+# 3. Compilar y ejecutar la aplicación Swing
+mvn compile
+java -cp target/classes Main
+```
 
 ## Pruebas
 
@@ -137,7 +139,7 @@ El proyecto se desarrolla con pruebas desde el inicio. Estos son los casos que s
 | 100.000 entre 3 | Que el peso sobrante se reparte y las partes suman el total exacto |
 | El paseo de cuatro amigos | Saldos y pagos del ejemplo de arriba |
 | Dos personas con dinero a favor | Que el algoritmo empareja bien deudores y acreedores |
-| Entradas inválidas | Montos en cero o negativos, nombres repetidos, personas que no están en el grupo |
+| Entradas inválidas | Montos en cero, negativos o con decimales, nombres repetidos con mayúsculas/espacios extra, personas fuera del grupo |
 
 Para ejecutarlas: `mvn test`
 
@@ -146,14 +148,14 @@ Para ejecutarlas: `mvn test`
 - **El dinero se maneja en pesos enteros**, nunca con `double`, para evitar errores de redondeo.
 - **Los saldos no se guardan**: se calculan siempre a partir de los gastos, así editar o borrar un gasto nunca deja datos inconsistentes.
 - **Cada forma de dividir un gasto es una estrategia intercambiable** (patrón Strategy), lo que permite agregar nuevas formas sin modificar el resto del código.
-- **Vista desacoplada con Swing**: la interfaz se comunica con el controlador mediante una interfaz `Vista` y componentes Swing, manteniendo `dominio` libre de dependencias de `javax.swing`.
+- **Vista desacoplada con Swing**: la interfaz se comunica con el controlador mediante una interfaz `Vista` y componentes Swing, manteniendo `model` libre de dependencias de `javax.swing`.
 
 ## Próximos pasos
 
 - [ ] Guardar los datos en una base de datos (PostgreSQL)
 - [ ] Convertir la lógica en una API con Spring Boot
 - [ ] Crear una versión web para usarla desde el celular
-- [ ] Marcar los pagos como realizados
+- [ ] Marcar los pagos como realizados en la interfaz gráfica
 
 ## Aviso
 
@@ -163,4 +165,3 @@ Este es un proyecto educativo. Las personas y los montos de los ejemplos son fic
 
 **José** — estudiante de Ingeniería de Sistemas en la UFPS.
 GitHub: [@Jd-04x](https://github.com/Jd-04x)
-

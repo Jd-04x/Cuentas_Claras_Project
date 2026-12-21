@@ -13,6 +13,8 @@ public final class TemaVisual {
     public static final Color TEXTO = new Color(24, 33, 47);
     public static final Color TEXTO_SECUNDARIO = new Color(100, 116, 139);
     public static final Color PELIGRO = new Color(220, 38, 38);
+    public static final Color EXITO = new Color(22, 163, 74);
+    public static final Color EXITO_SUAVE = new Color(240, 253, 244);
 
     public static final Font FUENTE_TITULO = new Font("Segoe UI", Font.BOLD, 18);
     public static final Font FUENTE_SUBTITULO = new Font("Segoe UI", Font.PLAIN, 12);
@@ -72,5 +74,21 @@ public final class TemaVisual {
                 BorderFactory.createEmptyBorder(6, 12, 6, 12)
         ));
         boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
+    public static void estilizarTabla(JTable tabla) {
+        tabla.setFont(FUENTE_NORMAL);
+        tabla.setForeground(TEXTO);
+        tabla.setBackground(Color.WHITE);
+        tabla.setRowHeight(30);
+        tabla.setGridColor(BORDE);
+        tabla.setShowVerticalLines(false);
+        tabla.setSelectionBackground(PRIMARIO_SUAVE);
+        tabla.setSelectionForeground(PRIMARIO);
+        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabla.getTableHeader().setFont(FUENTE_ETIQUETA);
+        tabla.getTableHeader().setBackground(FONDO);
+        tabla.getTableHeader().setForeground(TEXTO);
+        tabla.getTableHeader().setReorderingAllowed(false);
     }
 }

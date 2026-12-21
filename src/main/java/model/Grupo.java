@@ -31,7 +31,7 @@ public class Grupo {
             }
         }
 
-        this.nombre = nombre.trim();
+        this.nombre = nombre.trim().replaceAll("\\s+", " ");
         this.participantes = List.copyOf(unicos);
     }
 
@@ -47,6 +47,58 @@ public class Grupo {
     }
 
     public void registrarGasto(Gasto gasto) {
+        validarGastoEnGrupo(gasto);
+        this.gastos.add(gasto);
+    }
+
+    public void editarGasto(String idGasto, Gasto nuevoGasto) {
+        if (idGasto == null || idGasto.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador del gasto no puede estar vacío.");
+        }
+        validarGastoEnGrupo(nuevoGasto);
+
+        String idBuscado = idGasto.trim();
+        for (int i = 0; i < gastos.size(); i++) {
+            if (gastos.get(i).getId().equals(idBuscado)) {
+                Gasto actualizado = new Gasto(
+                        idBuscado,
+                        nuevoGasto.getDescripcion(),
+                        nuevoGasto.getMontoTotal(),
+                        nuevoGasto.getPagador(),
+                        nuevoGasto.getEstrategia()
+                );
+                gastos.set(i, actualizado);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No existe un gasto con el identificador: " + idGasto);
+    }
+
+    public void eliminarGasto(String idGasto) {
+        if (idGasto == null || idGasto.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador del gasto no puede estar vacío.");
+        }
+        String idBuscado = idGasto.trim();
+        boolean eliminado = gastos.removeIf(g -> g.getId().equals(idBuscado));
+        if (!eliminado) {
+            throw new IllegalArgumentException("No existe un gasto con el identificador: " + idGasto);
+        }
+    }
+
+    public Gasto buscarGastoPorId(String idGasto) {
+        if (idGasto == null || idGasto.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador del gasto no puede estar vacío.");
+        }
+        String idBuscado = idGasto.trim();
+        for (Gasto gasto : gastos) {
+            if (gasto.getId().equals(idBuscado)) {
+                return gasto;
+            }
+        }
+        throw new IllegalArgumentException("No existe un gasto con el identificador: " + idGasto);
+    }
+
+    private void validarGastoEnGrupo(Gasto gasto) {
         if (gasto == null) {
             throw new IllegalArgumentException("El gasto no puede ser nulo.");
         }
@@ -58,7 +110,18 @@ public class Grupo {
                 throw new IllegalArgumentException("El participante no pertenece al grupo: " + participante.getNombre());
             }
         }
-        this.gastos.add(gasto);
+    }
+
+    public Persona buscarParticipantePorNombre(String nombre) {
+        String clave = Persona.normalizarClave(nombre);
+        if (!clave.isEmpty()) {
+            for (Persona participante : participantes) {
+                if (Persona.normalizarClave(participante.getNombre()).equals(clave)) {
+                    return participante;
+                }
+            }
+        }
+        throw new IllegalArgumentException("El participante no pertenece al grupo: " + nombre);
     }
 
     public List<Gasto> getGastos() {

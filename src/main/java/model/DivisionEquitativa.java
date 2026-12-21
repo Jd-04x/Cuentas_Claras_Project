@@ -1,10 +1,10 @@
 package model;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class DivisionEquitativa implements EstrategiaDivision {
     private final List<Persona> seleccionados;
@@ -13,7 +13,14 @@ public class DivisionEquitativa implements EstrategiaDivision {
         if (seleccionados == null || seleccionados.isEmpty()) {
             throw new IllegalArgumentException("Debe seleccionar al menos un participante para dividir el gasto.");
         }
-        this.seleccionados = List.copyOf(new LinkedHashSet<>(seleccionados));
+        Set<Persona> unicos = new LinkedHashSet<>();
+        for (Persona persona : seleccionados) {
+            if (persona == null) {
+                throw new IllegalArgumentException("No se permiten participantes nulos en la división.");
+            }
+            unicos.add(persona);
+        }
+        this.seleccionados = List.copyOf(unicos);
     }
 
     @Override
@@ -23,7 +30,7 @@ public class DivisionEquitativa implements EstrategiaDivision {
         }
 
         int n = seleccionados.size();
-        long base = montoTotal.getPesos() / n;
+        long base = montoTotal.dividirEntre(n).getPesos();
         long residuo = montoTotal.getPesos() % n;
 
         Map<Persona, Dinero> cuotas = new LinkedHashMap<>();
@@ -32,5 +39,9 @@ public class DivisionEquitativa implements EstrategiaDivision {
             cuotas.put(seleccionados.get(i), new Dinero(cuota));
         }
         return cuotas;
+    }
+
+    public List<Persona> getSeleccionados() {
+        return seleccionados;
     }
 }

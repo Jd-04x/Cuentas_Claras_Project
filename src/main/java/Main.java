@@ -1,18 +1,21 @@
+import controller.ControladorPrincipal;
 import view.VistaSwing;
-import controller.*;
-import javax.swing.SwingUtilities;
 
+import javax.swing.SwingUtilities;
 
 public class Main {
 
-        static void main(String[] args) {
-
-                SwingUtilities.invokeLater(() -> {
-                        VistaSwing vista = new VistaSwing();
-                        ControladorPrincipal control= new ControladorPrincipal(vista.getPanelGasto(),vista.getPanelGrupo());
-                        vista.setVisible(true);
-                });
-
-
-        }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            VistaSwing vista = new VistaSwing();
+            new ControladorPrincipal(
+                    vista,
+                    vista.getPanelGasto(),
+                    vista.getPanelGrupo(),
+                    vista.getPanelHistorial(),
+                    vista.getPanelLiquidacion()
+            );
+            vista.setVisible(true);
+        });
+    }
 }

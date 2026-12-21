@@ -1,4 +1,5 @@
 package view;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
@@ -6,12 +7,15 @@ import java.util.List;
 public class VistaSwing extends JFrame implements Vista {
     private final PanelGrupo panelGrupo = new PanelGrupo();
     private final PanelGasto panelGasto = new PanelGasto();
+    private final PanelHistorial panelHistorial = new PanelHistorial();
+    private final PanelLiquidacion panelLiquidacion = new PanelLiquidacion();
+    private final JTabbedPane pestanas = new JTabbedPane();
 
     public VistaSwing() {
         super("Cuentas Claras");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(680, 520);
-        setMinimumSize(new Dimension(620, 480));
+        setSize(840, 620);
+        setMinimumSize(new Dimension(720, 520));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         getContentPane().setBackground(TemaVisual.FONDO);
@@ -32,11 +36,12 @@ public class VistaSwing extends JFrame implements Vista {
         barraMarca.add(lblApp, BorderLayout.WEST);
         barraMarca.add(lblTag, BorderLayout.EAST);
 
-        JTabbedPane pestanas = new JTabbedPane();
         pestanas.setFont(TemaVisual.FUENTE_ETIQUETA);
         pestanas.setBackground(TemaVisual.FONDO);
-        pestanas.addTab("  1. Grupo y Participantes  ", panelGrupo);
+        pestanas.addTab("  1. Grupo  ", panelGrupo);
         pestanas.addTab("  2. Registrar Gasto  ", panelGasto);
+        pestanas.addTab("  3. Historial de Gastos  ", panelHistorial);
+        pestanas.addTab("  4. Saldos y Liquidación  ", panelLiquidacion);
 
         add(barraMarca, BorderLayout.NORTH);
         add(pestanas, BorderLayout.CENTER);
@@ -48,6 +53,14 @@ public class VistaSwing extends JFrame implements Vista {
 
     public PanelGasto getPanelGasto() {
         return panelGasto;
+    }
+
+    public PanelHistorial getPanelHistorial() {
+        return panelHistorial;
+    }
+
+    public PanelLiquidacion getPanelLiquidacion() {
+        return panelLiquidacion;
     }
 
     @Override
@@ -64,5 +77,27 @@ public class VistaSwing extends JFrame implements Vista {
     @Override
     public void mostrarInfo(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje, "Cuentas Claras", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    @Override
+    public boolean confirmarAccion(String mensaje) {
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                mensaje,
+                "Confirmar acción",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        return respuesta == JOptionPane.YES_OPTION;
+    }
+
+    @Override
+    public void mostrarPestanaGasto() {
+        pestanas.setSelectedComponent(panelGasto);
+    }
+
+    @Override
+    public void mostrarPestanaHistorial() {
+        pestanas.setSelectedComponent(panelHistorial);
     }
 }

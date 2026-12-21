@@ -9,22 +9,35 @@ public class Persona {
     private final String nombre;
 
     public Persona(String nombre) {
-        if (nombre == null || nombre.trim().isEmpty()) {
+        String limpio = normalizarNombre(nombre);
+        if (limpio.isEmpty()) {
             throw new IllegalArgumentException("El nombre del participante no puede estar vacío.");
         }
         this.id = UUID.randomUUID().toString();
-        this.nombre = nombre.trim();
+        this.nombre = limpio;
     }
 
     public Persona(String id, String nombre) {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("El identificador de la persona no puede estar vacío.");
         }
-        if (nombre == null || nombre.trim().isEmpty()) {
+        String limpio = normalizarNombre(nombre);
+        if (limpio.isEmpty()) {
             throw new IllegalArgumentException("El nombre del participante no puede estar vacío.");
         }
         this.id = id.trim();
-        this.nombre = nombre.trim();
+        this.nombre = limpio;
+    }
+
+    public static String normalizarNombre(String nombre) {
+        if (nombre == null) {
+            return "";
+        }
+        return nombre.trim().replaceAll("\\s+", " ");
+    }
+
+    public static String normalizarClave(String nombre) {
+        return normalizarNombre(nombre).toLowerCase(Locale.ROOT);
     }
 
     public String getId() {
@@ -36,7 +49,7 @@ public class Persona {
     }
 
     private String nombreNormalizado() {
-        return nombre.trim().toLowerCase(Locale.ROOT);
+        return normalizarClave(nombre);
     }
 
     @Override

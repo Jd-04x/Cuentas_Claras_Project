@@ -1,5 +1,6 @@
 package model;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -10,12 +11,22 @@ public class DivisionMontosFijos implements EstrategiaDivision {
         if (montosAsignados == null || montosAsignados.isEmpty()) {
             throw new IllegalArgumentException("Debe asignar montos a los participantes.");
         }
+        Map<Persona, Dinero> copia = new LinkedHashMap<>();
         for (Map.Entry<Persona, Dinero> entry : montosAsignados.entrySet()) {
-            if (entry.getKey() == null || entry.getValue() == null || entry.getValue().getPesos() < 0) {
-                throw new IllegalArgumentException("Los montos fijos no pueden ser negativos.");
+            Persona persona = entry.getKey();
+            Dinero monto = entry.getValue();
+            if (persona == null) {
+                throw new IllegalArgumentException("No se permiten participantes nulos en la división por montos fijos.");
             }
+            if (monto == null || monto.getPesos() < 0) {
+                throw new IllegalArgumentException("Los montos fijos deben ser mayores o iguales a $0.");
+            }
+            if (copia.containsKey(persona)) {
+                throw new IllegalArgumentException("Participante duplicado en la división por montos fijos: " + persona.getNombre());
+            }
+            copia.put(persona, monto);
         }
-        this.montosAsignados = new LinkedHashMap<>(montosAsignados);
+        this.montosAsignados = Collections.unmodifiableMap(copia);
     }
 
     @Override
@@ -26,7 +37,7 @@ public class DivisionMontosFijos implements EstrategiaDivision {
 
         long suma = 0;
         for (Dinero d : montosAsignados.values()) {
-            suma += d.getPesos();
+            suma = Math.addExact(suma, d.getPesos());
         }
         if (suma != montoTotal.getPesos()) {
             throw new IllegalArgumentException(
@@ -34,5 +45,9 @@ public class DivisionMontosFijos implements EstrategiaDivision {
             );
         }
         return new LinkedHashMap<>(montosAsignados);
+    }
+
+    public Map<Persona, Dinero> getMontosAsignados() {
+        return montosAsignados;
     }
 }

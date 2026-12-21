@@ -135,6 +135,11 @@ public class PanelGrupo extends JPanel {
         txtParticipante.setText("");
     }
 
+    public void limpiarFormulario() {
+        txtNombreGrupo.setText("");
+        txtParticipante.setText("");
+    }
+
     public String getParticipanteSeleccionado() {
         return listaParticipantes.getSelectedValue();
     }
