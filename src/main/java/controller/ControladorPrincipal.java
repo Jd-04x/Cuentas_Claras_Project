@@ -1,6 +1,7 @@
 package controller;
 
 import model.*;
+import persistence.RepositorioGrupoJson;
 import view.PanelGasto;
 import view.PanelGrupo;
 import view.PanelHistorial;
@@ -9,13 +10,16 @@ import view.Vista;
 
 import javax.swing.*;
 import java.awt.*;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
-public class ControladorPrincipal {
+public final class ControladorPrincipal {
 
     private final Vista vista;
     private final PanelGasto gasto;
@@ -23,6 +27,7 @@ public class ControladorPrincipal {
     private final PanelHistorial historial;
     private final PanelLiquidacion liquidacion;
     private final LiquidadorDeudas liquidador;
+    private final RepositorioGrupoJson repositorio;
     private final List<String> personas;
     private final List<Grupo> grupos;
 
@@ -47,11 +52,12 @@ public class ControladorPrincipal {
             PanelLiquidacion liquidacion
     ) {
         this.vista = vista;
-        this.gasto = gasto;
-        this.grupo = grupo;
+        this.gasto = Objects.requireNonNull(gasto, "El panel de gastos no puede ser nulo.");
+        this.grupo = Objects.requireNonNull(grupo, "El panel de grupo no puede ser nulo.");
         this.historial = historial;
         this.liquidacion = liquidacion;
         this.liquidador = new LiquidadorDeudas();
+        this.repositorio = new RepositorioGrupoJson();
         this.personas = new LinkedList<>();
         this.grupos = new ArrayList<>();
         this.grupoActual = null;
@@ -71,6 +77,10 @@ public class ControladorPrincipal {
         if (this.historial != null) {
             this.historial.getBtnEditar().addActionListener(e -> iniciarEdicionGastoSeleccionado());
             this.historial.getBtnEliminar().addActionListener(e -> eliminarGastoSeleccionado());
+        }
+        if (this.vista != null) {
+            this.vista.registrarAccionGuardar(this::guardarGrupoEnArchivo);
+            this.vista.registrarAccionCargar(this::cargarGrupoDesdeArchivo);
         }
     }
 
@@ -165,6 +175,9 @@ public class ControladorPrincipal {
             recalcularYRefrescarVistas();
 
             mostrarInfo(this.grupo, "Se creó el grupo \"" + nuevoGrupo.getNombre() + "\" correctamente.");
+            if (this.vista != null) {
+                this.vista.mostrarPestanaGasto();
+            }
 
         } catch (Exception e) {
             mostrarError(this.grupo, e.getMessage());
@@ -209,11 +222,11 @@ public class ControladorPrincipal {
     }
 
     public void iniciarEdicionGastoSeleccionado() {
-        if (this.grupoActual == null) {
-            mostrarError(this.historial, "Primero debes crear un grupo.");
+        if (this.historial == null) {
             return;
         }
-        if (this.historial == null) {
+        if (this.grupoActual == null) {
+            mostrarError(this.historial, "Primero debes crear un grupo.");
             return;
         }
         String idSeleccionado = this.historial.getIdGastoSeleccionado();
@@ -239,11 +252,11 @@ public class ControladorPrincipal {
     }
 
     public void eliminarGastoSeleccionado() {
-        if (this.grupoActual == null) {
-            mostrarError(this.historial, "Primero debes crear un grupo.");
+        if (this.historial == null) {
             return;
         }
-        if (this.historial == null) {
+        if (this.grupoActual == null) {
+            mostrarError(this.historial, "Primero debes crear un grupo.");
             return;
         }
         String idSeleccionado = this.historial.getIdGastoSeleccionado();
@@ -276,6 +289,85 @@ public class ControladorPrincipal {
         }
     }
 
+    public void guardarGrupoEnArchivo() {
+        if (this.grupoActual == null) {
+            mostrarError(this.grupo, "Primero debes crear o cargar un grupo antes de guardarlo.");
+            return;
+        }
+        if (this.vista == null) {
+            return;
+        }
+        Path ruta = this.vista.seleccionarArchivoGuardar(this.grupoActual.getNombre());
+        if (ruta != null) {
+            guardarGrupoEnArchivo(ruta);
+        }
+    }
+
+    public void guardarGrupoEnArchivo(Path rutaArchivo) {
+        if (this.grupoActual == null) {
+            mostrarError(this.grupo, "Primero debes crear o cargar un grupo antes de guardarlo.");
+            return;
+        }
+        try {
+            this.repositorio.guardar(this.grupoActual, rutaArchivo);
+            mostrarInfo(
+                    this.grupo,
+                    "Grupo \"" + this.grupoActual.getNombre() + "\" guardado correctamente en:\n" + rutaArchivo
+            );
+        } catch (Exception ex) {
+            mostrarError(this.grupo, ex.getMessage());
+        }
+    }
+
+    public void cargarGrupoDesdeArchivo() {
+        if (this.vista == null) {
+            return;
+        }
+        Path ruta = this.vista.seleccionarArchivoAbrir();
+        if (ruta != null) {
+            cargarGrupoDesdeArchivo(ruta);
+        }
+    }
+
+    public void cargarGrupoDesdeArchivo(Path rutaArchivo) {
+        try {
+            Grupo cargado = this.repositorio.cargar(rutaArchivo);
+            this.grupos.add(cargado);
+            this.grupoActual = cargado;
+            this.idGastoEnEdicion = null;
+
+            List<String> integrantes = cargado.getParticipantes().stream()
+                    .map(Persona::getNombre)
+                    .toList();
+
+            this.gasto.setParticipantes(integrantes);
+            this.gasto.setNombreGrupoActivo(cargado.getNombre());
+
+            this.personas.clear();
+            this.grupo.setParticipantes(this.personas);
+            this.grupo.limpiarFormulario();
+
+            recalcularYRefrescarVistas();
+
+            if (this.vista != null) {
+                if (cargado.getGastos().isEmpty()) {
+                    this.vista.mostrarPestanaGasto();
+                } else {
+                    this.vista.mostrarPestanaHistorial();
+                }
+            }
+
+            mostrarInfo(
+                    this.grupo,
+                    "Grupo \"" + cargado.getNombre() + "\" cargado correctamente ("
+                            + cargado.getParticipantes().size() + " integrantes, "
+                            + cargado.getGastos().size() + " gastos)."
+            );
+        } catch (Exception ex) {
+            mostrarError(this.grupo, "No se pudo cargar el grupo: " + ex.getMessage());
+        }
+    }
+
     private Gasto construirGastoDesdeFormulario() {
         String descripcion = this.gasto.getDescripcion();
         if (descripcion.isEmpty()) {
@@ -295,7 +387,8 @@ public class ControladorPrincipal {
         }
         Persona pagador = this.grupoActual.buscarParticipantePorNombre(nombrePagador);
 
-        String tipoDivision = this.gasto.getTipoDivision().toLowerCase();
+        String tipoSeleccionado = this.gasto.getTipoDivision();
+        String tipoDivision = (tipoSeleccionado == null ? "equitativa" : tipoSeleccionado).toLowerCase(Locale.ROOT);
         Map<String, String> detalles = this.gasto.getDetallesPorParticipante();
         if (detalles.isEmpty()) {
             throw new IllegalArgumentException("Debes seleccionar al menos un participante para dividir el gasto.");

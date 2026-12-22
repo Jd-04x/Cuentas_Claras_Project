@@ -1,5 +1,6 @@
 package view;
 
+import java.nio.file.Path;
 import java.util.List;
 
 public interface Vista {
@@ -14,4 +15,16 @@ public interface Vista {
     default void mostrarPestanaGasto() {}
 
     default void mostrarPestanaHistorial() {}
+
+    default Path seleccionarArchivoGuardar(String nombreSugerido) {
+        return null;
+    }
+
+    default Path seleccionarArchivoAbrir() {
+        return null;
+    }
+
+    default void registrarAccionGuardar(Runnable accion) {}
+
+    default void registrarAccionCargar(Runnable accion) {}
 }

@@ -85,7 +85,7 @@ Cada paso deja al menos a una persona en cero, así que el resultado tiene **com
 - [x] Calcular los pagos para saldar las cuentas
 - [x] Ver el historial de gastos
 - [x] Editar o eliminar un gasto (todo se recalcula)
-- [ ] Guardar y cargar el grupo desde un archivo
+- [x] Guardar y cargar el grupo desde un archivo
 
 *(Marca con una `x` cada casilla a medida que la termines.)*
 
@@ -104,12 +104,14 @@ El código sigue el patrón **MVC** (Modelo, Vista, Controlador). La lógica del
 src/
   main/java/
     model/          Lógica del dominio: Dinero, Persona, Grupo, Gasto, estrategias de división, SaldoParticipante, Transferencia y LiquidadorDeudas
+    persistence/    RepositorioGrupoJson y JsonUtil para guardar y cargar grupos en formato JSON (UTF-8)
     view/           Interfaz Vista, tema visual y paneles Swing (VistaSwing, PanelGrupo, PanelGasto, PanelHistorial, PanelLiquidacion, TemaVisual)
-    controller/     ControladorPrincipal (conecta las acciones del usuario en Swing con el dominio y recalcula saldos/liquidación)
+    controller/     ControladorPrincipal (conecta las acciones del usuario en Swing con el dominio, persistencia y recálculo)
     Main.java       Punto de entrada (arranca la aplicación Swing)
   test/java/
     model/          Pruebas unitarias JUnit 5 del dominio (RF-01 a RF-09)
-    controller/     Pruebas integrales del flujo MVC con los paneles Swing
+    persistence/    Pruebas unitarias JUnit 5 de serialización, carga y validación JSON (RF-10)
+    controller/     Pruebas integrales del flujo MVC con los paneles Swing y persistencia JSON
 ```
 
 ## Cómo ejecutarlo
